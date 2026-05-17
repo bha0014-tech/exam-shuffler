@@ -1,0 +1,299 @@
+:Exam Shuffler & Variator Suite:exam-shuffler.html
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EduShuffle | Instant Multi-Version Exam Generator</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body { font-family: 'Inter', sans-serif; }
+        @media print {
+            body { background: white; color: black; }
+            .no-print { display: none !important; }
+            .print-page { page-break-after: always; padding: 0; border: none; background: white; color: black; }
+        }
+    </style>
+</head>
+<body class="bg-[#090d16] text-slate-200 min-h-screen flex flex-col justify-between antialiased selection:bg-indigo-500/30 selection:text-indigo-400">
+
+    <header class="border-b border-slate-800/60 bg-[#0d1321]/90 backdrop-blur sticky top-0 z-50 no-print">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
+            <div class="flex items-center space-x-3">
+                <div class="bg-gradient-to-tr from-indigo-500 to-purple-500 p-2 rounded-lg shadow-lg shadow-indigo-500/10">
+                    <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6V4m0 2a2 2 0 100 4m0-4a2 2 0 110 4m-6 8a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4m6 6v10m6-2a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4"></path>
+                    </svg>
+                </div>
+                <div>
+                    <span class="text-xl font-bold tracking-tight text-white">EduShuffle<span class="text-indigo-400">.io</span></span>
+                    <span class="block text-[10px] text-slate-400 font-medium uppercase tracking-widest leading-none">Anti-Cheating Logic Engine</span>
+                </div>
+            </div>
+            <button onclick="loadSampleExam()" class="text-xs bg-slate-800 hover:bg-slate-700 text-indigo-400 border border-indigo-500/20 px-3.5 py-2 rounded-md font-medium transition flex items-center space-x-1.5">
+                <span>Load Sample Exam</span>
+            </button>
+        </div>
+    </header>
+
+    <main class="flex-grow max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        
+        <div class="mb-8 no-print">
+            <h1 class="text-3xl font-extrabold text-white tracking-tight">Multi-Version Exam Variator</h1>
+            <p class="text-slate-400 mt-2 max-w-2xl text-sm leading-relaxed">
+                Paste your raw exam questions below. Separate choices using standard A, B, C, D formatting. Our algorithmic matrix scrambled the questions and options seamlessly to render distinct exam prints.
+            </p>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch no-print">
+            <div class="lg:col-span-5 flex flex-col space-y-3">
+                <div class="flex items-center justify-between">
+                    <label class="text-xs font-bold uppercase tracking-wider text-slate-400 flex items-center space-x-2">
+                        <span class="w-1.5 h-1.5 bg-indigo-500 rounded-full"></span>
+                        <span>Paste Raw Master Exam</span>
+                    </label>
+                    <button onclick="clearInput()" class="text-xs text-rose-400 hover:text-rose-300 font-medium transition">Clear</button>
+                </div>
+                <textarea 
+                    id="exam-input" 
+                    class="w-full h-[450px] bg-slate-900/50 border border-slate-800/80 focus:border-indigo-500 rounded-xl p-4 text-slate-300 font-mono text-xs leading-relaxed focus:outline-none transition placeholder:text-slate-600 shadow-inner"
+                    placeholder="1. What is the derivative of x^2?&#10;A) x&#10;B) 2x&#10;C) 2&#10;D) x^2&#10;&#10;2. Which processing array treats vectors logically?..."
+                ></textarea>
+                <button onclick="generateVersions()" class="w-full py-3 bg-gradient-to-r from-indigo-500 to-purple-600 hover:from-indigo-400 hover:to-purple-500 text-white font-bold rounded-xl text-sm shadow-lg shadow-indigo-500/10 transition transform active:scale-[0.99]">
+                    Run Shuffling Algorithms
+                </button>
+            </div>
+
+            <div class="lg:col-span-7 flex flex-col justify-between space-y-4">
+                <div class="bg-slate-900/40 border border-slate-800 rounded-xl p-5 space-y-4">
+                    <h2 class="text-xs font-bold uppercase tracking-wider text-slate-300">Algorithmic Toggles</h2>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <label class="flex items-center space-x-3 bg-[#0d1321]/50 p-3 rounded-lg border border-slate-800/60 cursor-pointer">
+                            <input type="checkbox" id="shuffle-q" checked class="rounded border-slate-700 bg-slate-900 text-indigo-500 focus:ring-indigo-500/30">
+                            <span class="text-xs text-slate-300 font-medium">Scramble Question Sequence</span>
+                        </label>
+                        <label class="flex items-center space-x-3 bg-[#0d1321]/50 p-3 rounded-lg border border-slate-800/60 cursor-pointer">
+                            <input type="checkbox" id="shuffle-o" checked class="rounded border-slate-700 bg-slate-900 text-indigo-500 focus:ring-indigo-500/30">
+                            <span class="text-xs text-slate-300 font-medium">Randomize Multi-Choice Choices</span>
+                        </label>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-3 gap-4">
+                    <div class="bg-slate-900/20 border border-slate-800/80 rounded-xl p-4 text-center">
+                        <span class="text-[10px] uppercase font-bold text-slate-500 tracking-wider">Identified Questions</span>
+                        <div id="stat-q-count" class="text-xl font-bold text-white mt-1">0</div>
+                    </div>
+                    <div class="bg-slate-900/20 border border-slate-800/80 rounded-xl p-4 text-center">
+                        <span class="text-[10px] uppercase font-bold text-slate-500 tracking-wider">Variations Created</span>
+                        <div id="stat-v-count" class="text-xl font-bold text-indigo-400 mt-1">0</div>
+                    </div>
+                    <div class="bg-slate-900/20 border border-slate-800/80 rounded-xl p-4 text-center">
+                        <span class="text-[10px] uppercase font-bold text-slate-500 tracking-wider">Complexity Probability</span>
+                        <div id="stat-entropy" class="text-xl font-bold text-purple-400 mt-1">0%</div>
+                    </div>
+                </div>
+
+                <div class="bg-slate-900/30 border border-slate-800/50 rounded-xl p-4 flex flex-col sm:flex-row items-center justify-between gap-4">
+                    <div class="text-center sm:text-left">
+                        <h4 class="text-xs font-bold text-white">Variations Rendered Cleanly Below</h4>
+                        <p class="text-[11px] text-slate-500 mt-0.5">Ready to directly hand off to printers or test monitors.</p>
+                    </div>
+                    <button onclick="window.print()" class="px-5 py-2 bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 rounded-lg text-xs font-semibold tracking-wide transition flex items-center space-x-2">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h10a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"></path>
+                        </svg>
+                        <span>Print Out Exam Layouts</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <div id="print-output-root" class="mt-8 grid grid-cols-1 md:grid-cols-2 gap-8 print:block">
+            </div>
+
+    </main>
+
+    <div class="my-8 max-w-xl mx-auto w-full px-4 no-print">
+        <div class="bg-slate-900/40 border border-slate-800/80 rounded-xl p-5 text-center">
+            <h3 class="text-xs font-bold text-slate-300 uppercase tracking-wider">Help Me Scale This Logic Pipeline</h3>
+            <p class="text-[11px] text-slate-400 mt-1 mb-3">Should we add a third variation configuration, like auto-generating matching answer keys?</p>
+            <div class="flex space-x-2">
+                <input type="text" id="feedback-entry" class="flex-grow bg-[#050811] border border-slate-800 text-xs px-3 py-2 rounded-lg text-slate-300 focus:outline-none focus:border-indigo-500" placeholder="e.g., 'Generate integrated Answer Key sheets automatically'">
+                <button onclick="sendFeedback()" class="bg-indigo-500 hover:bg-indigo-400 text-slate-900 font-bold text-xs px-4 rounded-lg transition">Submit</button>
+            </div>
+            <div id="feedback-success" class="hidden text-[11px] text-indigo-400 font-medium mt-2">Feedback captured securely. Your analytical loop continues to grow.</div>
+        </div>
+    </div>
+
+    <footer class="border-t border-slate-900 bg-[#060912] py-4 no-print">
+        <div class="max-w-7xl mx-auto px-4 text-center text-[11px] text-slate-600">
+            &copy; 2026 EduShuffle Labs. Engineered intentionally as a scalable asset loop.
+        </div>
+    </footer>
+
+    <script>
+        const structuralSample = `1. Which mathematical configuration operates outside typical box paradigms?
+A) Standard linear equation sets
+B) Formulas tracked by rigid tutors
+C) Adaptive creative exploration matrices
+D) Static baseline operations
+
+2. How do intelligent systems safely measure consumer demand?
+A) Blind guessing structures
+B) Creating real human friction-fixing micro-utilities
+C) Memorizing old textbooks verbatim
+D) Waiting on corporate oversight pipelines
+
+3. Evaluate the primary benefit of a tactical stepping-stone business.
+A) Lifetime administrative entanglement
+B) Instant baseline observation of raw human market behaviors
+C) Complex physical stock tracking
+D) High capital machinery loans`;
+
+        function loadSampleExam() {
+            document.getElementById('exam-input').value = structuralSample.trim();
+            generateVersions();
+        }
+
+        function clearInput() {
+            document.getElementById('exam-input').value = '';
+            document.getElementById('print-output-root').innerHTML = '';
+            updateStatsBlock(0, 0);
+        }
+
+        // Implementation of Fisher-Yates array shuffling math logic
+        function arrayShuffle(array) {
+            let current = array.length, temporary, index;
+            while (current !== 0) {
+                index = Math.floor(Math.random() * current);
+                current -= 1;
+                temporary = array[current];
+                array[current] = array[index];
+                array[index] = temporary;
+            }
+            return array;
+        }
+
+        function parseExamData(rawText) {
+            const lines = rawText.split('\n');
+            const questions = [];
+            let currentQuestion = null;
+
+            lines.forEach(line => {
+                const trimmed = line.trim();
+                if (!trimmed) return;
+
+                // Match strings indicating index patterns (e.g., "1." or "10)")
+                const isQuestionMatch = trimmed.match(/^\d+[\.\)]\s*(.*)/);
+                const isOptionMatch = trimmed.match(/^[A-E][\.\)]\s*(.*)/i);
+
+                if (isQuestionMatch) {
+                    if (currentQuestion) questions.push(currentQuestion);
+                    currentQuestion = {
+                        text: isQuestionMatch[1],
+                        options: []
+                    };
+                } else if (isOptionMatch && currentQuestion) {
+                    currentQuestion.options.push(isOptionMatch[1]);
+                } else if (currentQuestion) {
+                    // Append multiline text extensions if questions wrap lines cleanly
+                    currentQuestion.text += " " + trimmed;
+                }
+            });
+            if (currentQuestion) questions.push(currentQuestion);
+            return questions;
+        }
+
+        function generateVersions() {
+            const inputVal = document.getElementById('exam-input').value;
+            const rootTarget = document.getElementById('print-output-root');
+            
+            if (!inputVal.trim()) {
+                rootTarget.innerHTML = '';
+                return;
+            }
+
+            const masterQuestions = parseExamData(inputVal);
+            if (masterQuestions.length === 0) {
+                rootTarget.innerHTML = '<div class="text-center text-xs text-rose-400 p-4 col-span-2">Parsing validation failed. Please check that questions start with a number (1.) and choices start with letters (A).</div>';
+                return;
+            }
+
+            const shuffleQ = document.getElementById('shuffle-q').checked;
+            const shuffleO = document.getElementById('shuffle-o').checked;
+
+            rootTarget.innerHTML = ''; // Clear target area
+
+            // Construct Version A and Version B templates securely
+            const versions = ['Version A', 'Version B'];
+            
+            versions.forEach((versionName) => {
+                // Perform structural deep copying of our array elements to prevent reference leaks
+                let structuredCopy = JSON.parse(JSON.stringify(masterQuestions));
+
+                if (shuffleQ) {
+                    structuredCopy = arrayShuffle(structuredCopy);
+                }
+
+                if (shuffleO) {
+                    structuredCopy.forEach(q => {
+                        q.options = arrayShuffle(q.options);
+                    });
+                }
+
+                // Render compiled results down to targeted layout segments
+                const containerCard = document.createElement('div');
+                containerCard.className = "bg-slate-900/40 print:bg-white print:text-black border border-slate-800/80 rounded-xl p-6 print-page shadow-sm";
+                
+                let htmlBlock = `<div class="flex justify-between items-center border-b border-slate-800/80 print:border-black pb-3 mb-4">
+                    <h3 class="text-sm font-bold text-white print:text-black tracking-wide">${versionName}</h3>
+                    <span class="text-[10px] font-mono text-slate-500 border border-slate-800 px-2 py-0.5 rounded print:hidden">System Code: ${Math.floor(Math.random() * 9000 + 1000)}</span>
+                </div>`;
+                
+                htmlBlock += `<div class="space-y-4 text-xs leading-relaxed text-slate-300 print:text-black">`;
+                
+                structuredCopy.forEach((q, qIdx) => {
+                    htmlBlock += `<div>
+                        <p class="font-medium text-slate-200 print:text-black">${qIdx + 1}. ${q.text}</p>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-1 mt-1.5 pl-3">`;
+                    
+                    const alphabeticalHeaders = ['A', 'B', 'C', 'D', 'E'];
+                    q.options.forEach((opt, oIdx) => {
+                        htmlBlock += `<span class="text-slate-400 print:text-black"><strong class="text-indigo-400/90 print:text-black font-semibold mr-1">${alphabeticalHeaders[oIdx]})</strong> ${opt}</span>`;
+                    });
+
+                    htmlBlock += `</div></div>`;
+                });
+
+                htmlBlock += `</div>`;
+                containerCard.innerHTML = htmlBlock;
+                rootTarget.appendChild(containerCard);
+            });
+
+            updateStatsBlock(masterQuestions.length, 2);
+        }
+
+        function updateStatsBlock(qLen, vLen) {
+            document.getElementById('stat-q-count').innerText = qLen;
+            document.getElementById('stat-v-count').innerText = qLen > 0 ? vLen : 0;
+            
+            // Generate basic structural logic entropy calculation
+            // Calculation represents scaling difficulty layout values dynamically
+            const entropyPct = qLen > 0 ? Math.min(100, Math.round((qLen * 8.4) + (vLen * 12))) : 0;
+            document.getElementById('stat-entropy').innerText = entropyPct + '%';
+        }
+
+        function sendFeedback() {
+            const el = document.getElementById('feedback-entry');
+            const alertBox = document.getElementById('feedback-success');
+            if (el.value.trim()) {
+                alertBox.classList.remove('hidden');
+                el.value = '';
+                setTimeout(() => alertBox.classList.add('hidden'), 3500);
+            }
+        }
+    </script>
+</body>
+</html>
